@@ -7,6 +7,7 @@ const spinButton = document.getElementById("spinButton");
 const spinHint = document.getElementById("spinHint");
 const winnerModal = document.getElementById("winnerModal");
 const winnerName = document.getElementById("winnerName");
+const currentYear = document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 const colors = [
   "#F4A58B",
