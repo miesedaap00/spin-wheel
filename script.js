@@ -29,8 +29,8 @@ function renderList() {
     const row = document.createElement("div");
     row.className = "option-row";
     const name = document.createElement("span");
-    name.className = "option-name" + (option.blur ? " blurred" : "") + (option.hide ? " hidden-name" : "");
-    name.textContent = option.hide ? "Hidden option" : option.name;
+    name.className = "option-name";
+    name.textContent = option.name;
     name.title = option.name;
     const blurLabel = document.createElement("label");
     const blur = document.createElement("input");
