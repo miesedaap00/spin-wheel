@@ -1,3 +1,4 @@
+
 const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
 const optionList = document.getElementById("optionList");
@@ -7,8 +8,24 @@ const spinHint = document.getElementById("spinHint");
 const winnerModal = document.getElementById("winnerModal");
 const winnerName = document.getElementById("winnerName");
 
-const colors = ["#F4A58B", "#F6D58A", "#B8C9A8", "#A9C6C8", "#C4B5D9", "#F0B9C5", "#E8C9A5", "#AFC3E2"];
-let options = JSON.parse(localStorage.getItem("spinwheel-options") || "null") || [
+const colors = [
+  "#F4A58B",
+  "#F6D58A",
+  "#B8C9A8",
+  "#A9C6C8",
+  "#C4B5D9",
+  "#F0B9C5",
+  "#E8C9A5",
+  "#AFC3E2"
+];
+
+// ==================================================
+// OPTIONS & LOCAL STORAGE
+// ==================================================
+
+let options = JSON.parse(
+  localStorage.getItem("spinwheel-options") || "null"
+) || [
   { name: "Option 1", blur: false, hide: false },
   { name: "Option 2", blur: false, hide: false },
   { name: "Option 3", blur: false, hide: false },
@@ -16,86 +33,247 @@ let options = JSON.parse(localStorage.getItem("spinwheel-options") || "null") ||
   { name: "Option 5", blur: false, hide: false },
   { name: "Option 6", blur: false, hide: false }
 ];
+
 let rotation = 0;
 let spinning = false;
 let selectedIndex = null;
+let selectedId = null;
 
-function save() { localStorage.setItem("spinwheel-options", JSON.stringify(options)); }
+// Migrasi data lama agar kompatibel dengan sistem baru
+options = options.map(option => ({
+  id: option.id || crypto.randomUUID(),
+  name: option.name,
+  blur: option.blur || false,
+  hide: option.hide || false,
+  won: option.won || false
+}));
+
+function save() {
+  localStorage.setItem("spinwheel-options", JSON.stringify(options));
+}
+
+// ==================================================
+// RENDER OPTION LIST
+// ==================================================
+
 function renderList() {
   optionList.innerHTML = "";
+
   document.getElementById("optionCount").textContent = options.length;
-  document.getElementById("emptyState").style.display = options.length ? "none" : "block";
+
+  document.getElementById("emptyState").style.display =
+    options.length ? "none" : "block";
+
   options.forEach((option, index) => {
     const row = document.createElement("div");
     row.className = "option-row";
+
     const name = document.createElement("span");
     name.className = "option-name";
     name.textContent = option.name;
     name.title = option.name;
+
+    // BLUR CHECKBOX
     const blurLabel = document.createElement("label");
     const blur = document.createElement("input");
-    blur.type = "checkbox"; blur.checked = option.blur; blur.setAttribute("aria-label", `Blur ${option.name}`);
-    blur.addEventListener("change", () => { options[index].blur = blur.checked; save(); renderList(); drawWheel(); });
+
+    blur.type = "checkbox";
+    blur.checked = option.blur;
+    blur.setAttribute("aria-label", `Blur ${option.name}`);
+
+    blur.addEventListener("change", () => {
+      options[index].blur = blur.checked;
+      save();
+      renderList();
+      drawWheel();
+    });
+
     blurLabel.append(blur);
+
+    // HIDE CHECKBOX
     const hideLabel = document.createElement("label");
     const hide = document.createElement("input");
-    hide.type = "checkbox"; hide.checked = option.hide; hide.setAttribute("aria-label", `Hide ${option.name}`);
-    hide.addEventListener("change", () => { options[index].hide = hide.checked; save(); renderList(); drawWheel(); });
+
+    hide.type = "checkbox";
+    hide.checked = option.hide;
+    hide.setAttribute("aria-label", `Hide ${option.name}`);
+
+    hide.addEventListener("change", () => {
+      options[index].hide = hide.checked;
+      save();
+      renderList();
+      drawWheel();
+    });
+
     hideLabel.append(hide);
+
+    // DELETE BUTTON
     const del = document.createElement("button");
-    del.className = "delete-option"; del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", `Delete ${option.name}`);
-    del.addEventListener("click", () => { options.splice(index, 1); save(); renderList(); drawWheel(); });
+
+    del.className = "delete-option";
+    del.type = "button";
+    del.textContent = "×";
+    del.setAttribute("aria-label", `Delete ${option.name}`);
+
+    del.addEventListener("click", () => {
+      options.splice(index, 1);
+
+      save();
+      renderList();
+      drawWheel();
+    });
+
     row.append(name, blurLabel, hideLabel, del);
     optionList.append(row);
   });
+
   spinButton.disabled = spinning || options.length < 2;
 }
+
+// ==================================================
+// DRAW WHEEL
+// ==================================================
+
 function drawWheel() {
-  const size = canvas.width, center = size / 2, radius = center - 12;
+  const size = canvas.width;
+  const center = size / 2;
+  const radius = center - 12;
+
   ctx.clearRect(0, 0, size, size);
+
   if (!options.length) {
-    ctx.beginPath(); ctx.arc(center, center, radius, 0, Math.PI * 2); ctx.fillStyle = "#e8e8e2"; ctx.fill();
+    ctx.beginPath();
+    ctx.arc(center, center, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#e8e8e2";
+    ctx.fill();
     return;
   }
+
   const slice = Math.PI * 2 / options.length;
+
   options.forEach((option, index) => {
     const start = rotation + index * slice - Math.PI / 2;
     const end = start + slice;
-    ctx.beginPath(); ctx.moveTo(center, center); ctx.arc(center, center, radius, start, end); ctx.closePath();
-    ctx.fillStyle = colors[index % colors.length]; ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.stroke();
-    ctx.save(); ctx.translate(center, center); ctx.rotate(start + slice / 2);
-    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = "#292a26";
+
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, radius, start, end);
+    ctx.closePath();
+
+    ctx.fillStyle = colors[index % colors.length];
+    ctx.fill();
+
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.save();
+
+    ctx.translate(center, center);
+    ctx.rotate(start + slice / 2);
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#292a26";
     ctx.font = "600 24px Arial";
+
     const label = option.hide ? "" : option.name;
+
     if (label) {
       ctx.filter = option.blur ? "blur(5px)" : "none";
-      const max = radius * .72;
+
+      const max = radius * 0.72;
       let shown = label;
-      while (ctx.measureText(shown).width > max && shown.length > 4) shown = shown.slice(0, -2) + "…";
+
+      while (
+        ctx.measureText(shown).width > max &&
+        shown.length > 4
+      ) {
+        shown = shown.slice(0, -2) + "…";
+      }
+
       ctx.fillText(shown, radius - 28, 0);
     }
+
     ctx.restore();
   });
-  ctx.beginPath(); ctx.arc(center, center, radius, 0, Math.PI * 2); ctx.strokeStyle = "#fff"; ctx.lineWidth = 8; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(center, center, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 8;
+  ctx.stroke();
 }
+
+// ==================================================
+// ADD OPTION
+// ==================================================
+
 function addOption(name) {
   const clean = name.trim();
+
   if (!clean) return;
-  if (options.some(item => item.name.toLowerCase() === clean.toLowerCase())) {
-    optionInput.setCustomValidity("This option already exists."); optionInput.reportValidity(); return;
+
+  if (
+    options.some(
+      item => item.name.toLowerCase() === clean.toLowerCase()
+    )
+  ) {
+    optionInput.setCustomValidity("This option already exists.");
+    optionInput.reportValidity();
+    return;
   }
+
   optionInput.setCustomValidity("");
-  options.push({ name: clean, blur: false, hide: false });
-  optionInput.value = ""; save(); renderList(); drawWheel(); optionInput.focus();
+
+  options.push({
+    id: crypto.randomUUID(),
+    name: clean,
+    blur: false,
+    hide: false,
+    won: false
+  });
+
+  optionInput.value = "";
+
+  save();
+  renderList();
+  drawWheel();
+
+  optionInput.focus();
 }
-document.getElementById("addForm").addEventListener("submit", event => { event.preventDefault(); addOption(optionInput.value); });
-document.getElementById("clearButton").addEventListener("click", () => {
-  if (!options.length || !confirm("Remove all options from the wheel?")) return;
-  options = []; save(); renderList(); drawWheel();
+
+document.getElementById("addForm").addEventListener("submit", event => {
+  event.preventDefault();
+  addOption(optionInput.value);
 });
 
-function easeOut(t) { return 1 - Math.pow(1 - t, 5); }
+// ==================================================
+// CLEAR ALL OPTIONS
+// ==================================================
+
+document.getElementById("clearButton").addEventListener("click", () => {
+  if (!options.length || !confirm("Remove all options from the wheel?")) {
+    return;
+  }
+
+  options = [];
+
+  save();
+  renderList();
+  drawWheel();
+});
+
+// ==================================================
+// OLD RANDOM SPIN CODE
+// DIPERTAHANKAN SEBAGAI REFERENSI
+// ==================================================
+
+/*
+
+function easeOut(t) {
+  return 1 - Math.pow(1 - t, 5);
+}
 
 function spin() {
   if (spinning || options.length < 2) return;
@@ -165,17 +343,221 @@ function showWinner() {
   winnerModal.hidden = false;
   document.getElementById("keepWinner").focus();
 }
-function closeWinner() { winnerModal.hidden = true; selectedIndex = null; }
-document.getElementById("keepWinner").addEventListener("click", closeWinner);
-document.getElementById("closeModal").addEventListener("click", closeWinner);
+
+*/
+
+// ==================================================
+// SEQUENTIAL WINNER SYSTEM
+// ==================================================
+
+function getNextWinner() {
+  // Cari opsi pertama yang belum pernah menang
+  let nextIndex = options.findIndex(option => !option.won);
+
+  // Jika seluruh opsi sudah menang, mulai siklus baru
+  if (nextIndex === -1) {
+    options.forEach(option => {
+      option.won = false;
+    });
+
+    save();
+
+    nextIndex = 0;
+  }
+
+  return nextIndex;
+}
+
+// ==================================================
+// EASING
+// ==================================================
+
+function easeOut(t) {
+  return 1 - Math.pow(1 - t, 5);
+}
+
+// ==================================================
+// NEW SEQUENTIAL SPIN
+// ==================================================
+
+function spin() {
+  if (spinning || options.length < 2) return;
+
+  spinning = true;
+
+  renderList();
+
+  spinHint.textContent = "Good luck…";
+
+  // Tentukan pemenang berdasarkan urutan list
+  selectedIndex = getNextWinner();
+
+  selectedId = options[selectedIndex].id;
+
+  const slice = Math.PI * 2 / options.length;
+
+  // Sudut tengah segmen pemenang
+  const desiredRotation = -(selectedIndex + 0.5) * slice;
+
+  // Normalisasi sudut saat ini
+  const currentNormalized =
+    ((rotation % (Math.PI * 2)) + Math.PI * 2) %
+    (Math.PI * 2);
+
+  const desiredNormalized =
+    ((desiredRotation % (Math.PI * 2)) + Math.PI * 2) %
+    (Math.PI * 2);
+
+  const delta =
+    (desiredNormalized - currentNormalized + Math.PI * 2) %
+    (Math.PI * 2);
+
+  const startRotation = rotation;
+
+  // Putaran tambahan sebelum berhenti
+  const extraRotation =
+    Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
+
+  const targetRotation =
+    startRotation + extraRotation + delta;
+
+  const duration = 5000;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const progress = Math.min(
+      (now - startTime) / duration,
+      1
+    );
+
+    rotation =
+      startRotation +
+      (targetRotation - startRotation) * easeOut(progress);
+
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      rotation = targetRotation;
+
+      drawWheel();
+
+      spinning = false;
+
+      renderList();
+
+      spinHint.textContent = "The wheel has spoken.";
+
+      showWinner();
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// ==================================================
+// SHOW WINNER
+// ==================================================
+
+function showWinner() {
+  const winner = options.find(option => option.id === selectedId);
+
+  if (!winner) return;
+
+  winnerName.textContent = winner.name;
+
+  winnerModal.hidden = false;
+
+  document.getElementById("keepWinner").focus();
+}
+
+// ==================================================
+// KEEP WINNER
+// ==================================================
+
+function keepWinner() {
+  const winner = options.find(option => option.id === selectedId);
+
+  if (winner) {
+    winner.won = true;
+  }
+
+  save();
+
+  closeWinner();
+
+  spinHint.textContent =
+    "Winner kept. Ready for the next spin.";
+}
+
+document.getElementById("keepWinner").addEventListener(
+  "click",
+  keepWinner
+);
+
+// ==================================================
+// REMOVE WINNER
+// ==================================================
+
 document.getElementById("removeWinner").addEventListener("click", () => {
-  if (selectedIndex !== null) options.splice(selectedIndex, 1);
-  save(); renderList(); drawWheel(); closeWinner();
-  spinHint.textContent = options.length >= 2 ? "Winner removed. Ready for another spin." : "Add more options to spin again.";
+  if (selectedId !== null) {
+    options = options.filter(option => option.id !== selectedId);
+  }
+
+  save();
+
+  closeWinner();
+
+  renderList();
+  drawWheel();
+
+  spinHint.textContent =
+    options.length >= 2
+      ? "Winner removed. Ready for another spin."
+      : "Add more options to spin again.";
 });
-winnerModal.addEventListener("click", event => { if (event.target === winnerModal) closeWinner(); });
-document.addEventListener("keydown", event => { if (event.key === "Escape" && !winnerModal.hidden) closeWinner(); });
+
+// ==================================================
+// CLOSE WINNER MODAL
+// ==================================================
+
+function closeWinner() {
+  winnerModal.hidden = true;
+
+  selectedIndex = null;
+  selectedId = null;
+}
+
+document.getElementById("closeModal").addEventListener(
+  "click",
+  keepWinner
+);
+
+// Klik area luar modal = Keep
+winnerModal.addEventListener("click", event => {
+  if (event.target === winnerModal) {
+    keepWinner();
+  }
+});
+
+// Tekan Escape = Keep
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !winnerModal.hidden) {
+    keepWinner();
+  }
+});
+
+// ==================================================
+// SPIN BUTTON
+// ==================================================
+
 spinButton.addEventListener("click", spin);
 
+// ==================================================
+// INITIALIZE
+// ==================================================
+
+save();
 renderList();
 drawWheel();
