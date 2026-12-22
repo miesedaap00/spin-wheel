@@ -8,6 +8,9 @@ const spinHint = document.getElementById("spinHint");
 const winnerModal = document.getElementById("winnerModal");
 const winnerName = document.getElementById("winnerName");
 
+const randomModeButton = document.getElementById("randomMode");
+const sequenceModeButton = document.getElementById("sequenceMode");
+
 const colors = [
   "#F4A58B",
   "#F6D58A",
@@ -38,6 +41,12 @@ let rotation = 0;
 let spinning = false;
 let selectedIndex = null;
 let selectedId = null;
+
+// Mode terakhir yang dipilih
+let spinMode = localStorage.getItem("spinwheel-mode") || "random";
+
+// Mode yang digunakan pada spin saat ini
+let activeSpinMode = null;
 
 // Migrasi data lama
 options = options.map(option => ({
@@ -83,10 +92,7 @@ function renderList() {
 
     blur.type = "checkbox";
     blur.checked = option.blur;
-    blur.setAttribute(
-      "aria-label",
-      `Blur ${option.name}`
-    );
+    blur.setAttribute("aria-label", `Blur ${option.name}`);
 
     blur.addEventListener("change", () => {
       options[index].blur = blur.checked;
@@ -103,10 +109,7 @@ function renderList() {
 
     hide.type = "checkbox";
     hide.checked = option.hide;
-    hide.setAttribute(
-      "aria-label",
-      `Hide ${option.name}`
-    );
+    hide.setAttribute("aria-label", `Hide ${option.name}`);
 
     hide.addEventListener("change", () => {
       options[index].hide = hide.checked;
@@ -123,10 +126,7 @@ function renderList() {
     del.className = "delete-option";
     del.type = "button";
     del.textContent = "×";
-    del.setAttribute(
-      "aria-label",
-      `Delete ${option.name}`
-    );
+    del.setAttribute("aria-label", `Delete ${option.name}`);
 
     del.addEventListener("click", () => {
       options.splice(index, 1);
@@ -232,9 +232,7 @@ function addOption(name) {
       item => item.name.toLowerCase() === clean.toLowerCase()
     )
   ) {
-    optionInput.setCustomValidity(
-      "This option already exists."
-    );
+    optionInput.setCustomValidity("This option already exists.");
     optionInput.reportValidity();
     return;
   }
@@ -308,6 +306,7 @@ function spin() {
 
   const startRotation = rotation;
 
+  // Tentukan posisi berhenti secara acak
   const extraRotation =
     Math.PI * 2 * (6 + Math.floor(Math.random() * 4)) +
     Math.random() * Math.PI * 2;
@@ -322,10 +321,7 @@ function spin() {
   }
 
   function animate(now) {
-    const progress = Math.min(
-      (now - startTime) / duration,
-      1
-    );
+    const progress = Math.min((now - startTime) / duration, 1);
 
     rotation =
       startRotation +
@@ -364,36 +360,7 @@ function spin() {
   requestAnimationFrame(animate);
 }
 
-function showWinner() {
-  winnerName.textContent = options[selectedIndex].name;
-  winnerModal.hidden = false;
-  document.getElementById("keepWinner").focus();
-}
-
 */
-
-// ==================================================
-// SEQUENTIAL WINNER SYSTEM
-// ==================================================
-
-function getNextWinner() {
-  let nextIndex = options.findIndex(
-    option => !option.won
-  );
-
-  // Reset cycle jika semua sudah menang
-  if (nextIndex === -1) {
-    options.forEach(option => {
-      option.won = false;
-    });
-
-    save();
-
-    nextIndex = 0;
-  }
-
-  return nextIndex;
-}
 
 // ==================================================
 // EASING
@@ -404,46 +371,11 @@ function easeOut(t) {
 }
 
 // ==================================================
-// SEQUENTIAL SPIN
+// SHARED WHEEL ANIMATION
 // ==================================================
 
-function spin() {
-  if (spinning || options.length < 2) return;
-
-  spinning = true;
-
-  renderList();
-
-  spinHint.textContent = "Good luck…";
-
-  selectedIndex = getNextWinner();
-  selectedId = options[selectedIndex].id;
-
-  const slice = Math.PI * 2 / options.length;
-
-  const desiredRotation =
-    -(selectedIndex + 0.5) * slice;
-
-  const currentNormalized =
-    ((rotation % (Math.PI * 2)) + Math.PI * 2) %
-    (Math.PI * 2);
-
-  const desiredNormalized =
-    ((desiredRotation % (Math.PI * 2)) + Math.PI * 2) %
-    (Math.PI * 2);
-
-  const delta =
-    (desiredNormalized - currentNormalized + Math.PI * 2) %
-    (Math.PI * 2);
-
+function animateSpin(targetRotation, onComplete) {
   const startRotation = rotation;
-
-  const extraRotation =
-    Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
-
-  const targetRotation =
-    startRotation + extraRotation + delta;
-
   const duration = 5000;
   const startTime = performance.now();
 
@@ -463,20 +395,141 @@ function spin() {
       requestAnimationFrame(animate);
     } else {
       rotation = targetRotation;
-
       drawWheel();
 
       spinning = false;
-
       renderList();
 
       spinHint.textContent = "The wheel has spoken.";
 
-      showWinner();
+      onComplete();
     }
   }
 
   requestAnimationFrame(animate);
+}
+
+// ==================================================
+// RANDOM WINNER
+// ==================================================
+
+function spinRandom() {
+  if (spinning || options.length < 2) return;
+
+  spinning = true;
+  activeSpinMode = "random";
+
+  selectedIndex = null;
+  selectedId = null;
+
+  renderList();
+
+  spinHint.textContent = "Good luck…";
+
+  const extraRotation =
+    Math.PI * 2 * (6 + Math.floor(Math.random() * 4)) +
+    Math.random() * Math.PI * 2;
+
+  const targetRotation = rotation + extraRotation;
+
+  animateSpin(targetRotation, () => {
+    const slice = Math.PI * 2 / options.length;
+    const fullCircle = Math.PI * 2;
+
+    // Hitung segmen tepat di bawah pointer
+    const pointerAngle =
+      ((-rotation % fullCircle) + fullCircle) % fullCircle;
+
+    selectedIndex = Math.floor(pointerAngle / slice);
+
+    // Pengaman indeks
+    selectedIndex = Math.min(
+      selectedIndex,
+      options.length - 1
+    );
+
+    selectedId = options[selectedIndex].id;
+
+    showWinner();
+  });
+}
+
+// ==================================================
+// SEQUENCE WINNER
+// ==================================================
+
+function getNextWinner() {
+  let nextIndex = options.findIndex(
+    option => !option.won
+  );
+
+  // Jika seluruh opsi sudah menang,
+  // mulai kembali dari urutan pertama
+  if (nextIndex === -1) {
+    options.forEach(option => {
+      option.won = false;
+    });
+
+    save();
+
+    nextIndex = 0;
+  }
+
+  return nextIndex;
+}
+
+function spinSequence() {
+  if (spinning || options.length < 2) return;
+
+  spinning = true;
+  activeSpinMode = "sequence";
+
+  renderList();
+
+  spinHint.textContent = "Good luck…";
+
+  selectedIndex = getNextWinner();
+  selectedId = options[selectedIndex].id;
+
+  const slice = Math.PI * 2 / options.length;
+
+  // Posisi tengah segmen pemenang
+  const desiredRotation =
+    -(selectedIndex + 0.5) * slice;
+
+  const fullCircle = Math.PI * 2;
+
+  const currentNormalized =
+    ((rotation % fullCircle) + fullCircle) % fullCircle;
+
+  const desiredNormalized =
+    ((desiredRotation % fullCircle) + fullCircle) % fullCircle;
+
+  const delta =
+    (desiredNormalized - currentNormalized + fullCircle) %
+    fullCircle;
+
+  const extraRotation =
+    fullCircle * (6 + Math.floor(Math.random() * 3));
+
+  const targetRotation =
+    rotation + extraRotation + delta;
+
+  animateSpin(targetRotation, () => {
+    showWinner();
+  });
+}
+
+// ==================================================
+// MAIN SPIN FUNCTION
+// ==================================================
+
+function spin() {
+  if (spinMode === "random") {
+    spinRandom();
+  } else {
+    spinSequence();
+  }
 }
 
 // ==================================================
@@ -506,7 +559,9 @@ function keepWinner() {
     option => option.id === selectedId
   );
 
-  if (winner) {
+  // Hanya Sequence Winner yang menyimpan
+  // status sudah menang
+  if (winner && activeSpinMode === "sequence") {
     winner.won = true;
   }
 
@@ -515,7 +570,9 @@ function keepWinner() {
   closeWinner();
 
   spinHint.textContent =
-    "Winner kept. Ready for the next spin.";
+    activeSpinMode === "sequence"
+      ? "Winner kept. Ready for the next spin."
+      : "Winner kept. Ready for another spin.";
 }
 
 document.getElementById("keepWinner").addEventListener(
@@ -551,7 +608,7 @@ document.getElementById("removeWinner").addEventListener(
 );
 
 // ==================================================
-// CLOSE MODAL
+// CLOSE WINNER MODAL
 // ==================================================
 
 function closeWinner() {
@@ -559,6 +616,7 @@ function closeWinner() {
 
   selectedIndex = null;
   selectedId = null;
+  activeSpinMode = null;
 }
 
 document.getElementById("closeModal").addEventListener(
@@ -583,23 +641,42 @@ document.addEventListener("keydown", event => {
 
 // ==================================================
 // WINNER MODE SELECTION
-// TEMPORARILY VISUAL ONLY
 // ==================================================
 
-const randomModeButton =
-  document.getElementById("randomMode");
+function updateModeUI() {
+  randomModeButton.classList.toggle(
+    "active",
+    spinMode === "random"
+  );
 
-const sequenceModeButton =
-  document.getElementById("sequenceMode");
+  sequenceModeButton.classList.toggle(
+    "active",
+    spinMode === "sequence"
+  );
+}
 
 randomModeButton.addEventListener("click", () => {
-  randomModeButton.classList.add("active");
-  sequenceModeButton.classList.remove("active");
+  if (spinning) return;
+
+  spinMode = "random";
+
+  localStorage.setItem("spinwheel-mode", spinMode);
+
+  updateModeUI();
+
+  spinHint.textContent = "Random Winner mode selected.";
 });
 
 sequenceModeButton.addEventListener("click", () => {
-  sequenceModeButton.classList.add("active");
-  randomModeButton.classList.remove("active");
+  if (spinning) return;
+
+  spinMode = "sequence";
+
+  localStorage.setItem("spinwheel-mode", spinMode);
+
+  updateModeUI();
+
+  spinHint.textContent = "Sequence Winner mode selected.";
 });
 
 // ==================================================
@@ -619,6 +696,7 @@ document.getElementById("currentYear").textContent =
 // INITIALIZE
 // ==================================================
 
+updateModeUI();
 save();
 renderList();
 drawWheel();
