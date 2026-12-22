@@ -96,30 +96,70 @@ document.getElementById("clearButton").addEventListener("click", () => {
 });
 
 function easeOut(t) { return 1 - Math.pow(1 - t, 5); }
+
 function spin() {
   if (spinning || options.length < 2) return;
-  spinning = true; renderList(); spinHint.textContent = "Good luck…";
-  selectedIndex = Math.floor(Math.random() * options.length);
-  const slice = Math.PI * 2 / options.length;
-  const desired = -Math.PI / 2 - (selectedIndex + .5) * slice;
-  const currentNorm = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  const desiredNorm = ((desired % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  const delta = (desiredNorm - currentNorm + Math.PI * 2) % (Math.PI * 2);
-  const start = rotation, target = rotation + Math.PI * 2 * (6 + Math.floor(Math.random() * 3)) + delta;
-  const duration = 4800, startTime = performance.now();
-  function frame(now) {
+
+  spinning = true;
+  renderList();
+  spinHint.textContent = "Good luck…";
+
+  const startRotation = rotation;
+
+  // Tentukan posisi berhenti secara acak
+  const extraRotation =
+    Math.PI * 2 * (6 + Math.floor(Math.random() * 4)) +
+    Math.random() * Math.PI * 2;
+
+  const targetRotation = startRotation + extraRotation;
+
+  const duration = 5000;
+  const startTime = performance.now();
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 5);
+  }
+
+  function animate(now) {
     const progress = Math.min((now - startTime) / duration, 1);
-    rotation = start + (target - start) * easeOut(progress);
+
+    rotation =
+      startRotation +
+      (targetRotation - startRotation) * easeOut(progress);
+
     drawWheel();
-    if (progress < 1) requestAnimationFrame(frame);
-    else {
-      rotation = target; drawWheel(); spinning = false; renderList();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      rotation = targetRotation;
+
+      // Hitung pemenang berdasarkan posisi pointer
+      const slice = (Math.PI * 2) / options.length;
+
+      const normalizedRotation =
+        ((rotation % (Math.PI * 2)) + Math.PI * 2) %
+        (Math.PI * 2);
+
+      selectedIndex =
+        Math.floor(
+          ((Math.PI * 2 - normalizedRotation) % (Math.PI * 2)) / slice
+        );
+
+      drawWheel();
+
+      spinning = false;
+      renderList();
+
       spinHint.textContent = "The wheel has spoken.";
+
       showWinner();
     }
   }
-  requestAnimationFrame(frame);
+
+  requestAnimationFrame(animate);
 }
+
 function showWinner() {
   winnerName.textContent = options[selectedIndex].name;
   winnerModal.hidden = false;
