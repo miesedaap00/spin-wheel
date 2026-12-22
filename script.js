@@ -481,41 +481,60 @@ function getNextWinner() {
 function spinSequence() {
   if (spinning || options.length < 2) return;
 
-  spinning = true;
-  activeSpinMode = "sequence";
+  // Cari opsi berikutnya yang belum pernah menang
+  let nextIndex = options.findIndex(option => !option.won);
 
-  renderList();
+  // Jika semua opsi sudah menang, mulai kembali dari awal
+  if (nextIndex === -1) {
+    options.forEach(option => {
+      option.won = false;
+    });
 
-  spinHint.textContent = "Good luck…";
+    nextIndex = 0;
+    save();
+  }
 
-  selectedIndex = getNextWinner();
+  selectedIndex = nextIndex;
   selectedId = options[selectedIndex].id;
 
-  const slice = Math.PI * 2 / options.length;
-
-  // Posisi tengah segmen pemenang
-  const desiredRotation =
-    -(selectedIndex + 0.5) * slice;
-
   const fullCircle = Math.PI * 2;
+  const slice = fullCircle / options.length;
 
-  const currentNormalized =
-    ((rotation % fullCircle) + fullCircle) % fullCircle;
+  // Sudut tengah segmen yang harus tepat berada di pointer atas
+  const desiredRotation = -((selectedIndex + 0.5) * slice);
 
-  const desiredNormalized =
-    ((desiredRotation % fullCircle) + fullCircle) % fullCircle;
+  // Normalisasi sudut agar selalu berada dalam rentang 0–2π
+  const normalizeAngle = angle =>
+    ((angle % fullCircle) + fullCircle) % fullCircle;
 
-  const delta =
-    (desiredNormalized - currentNormalized + fullCircle) %
-    fullCircle;
+  // Hitung jarak rotasi menuju segmen yang dituju
+  const currentAngle = normalizeAngle(rotation);
+  const targetAngle = normalizeAngle(desiredRotation);
 
-  const extraRotation =
-    fullCircle * (6 + Math.floor(Math.random() * 3));
+  const delta = normalizeAngle(targetAngle - currentAngle);
+
+  // Tambahkan putaran penuh agar animasi tetap terlihat natural
+  const extraRotation = fullCircle * 7;
 
   const targetRotation =
     rotation + extraRotation + delta;
 
+  spinning = true;
+  renderList();
+
+  spinHint.textContent = "Next winner is being selected…";
+
   animateSpin(targetRotation, () => {
+    // Pastikan roda berhenti tepat pada segmen yang ditentukan
+    rotation = targetRotation;
+
+    drawWheel();
+
+    spinning = false;
+    renderList();
+
+    spinHint.textContent = "The wheel has spoken.";
+
     showWinner();
   });
 }
