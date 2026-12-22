@@ -73,3 +73,54 @@ footer{text-align:center;color:#aaa;font-size:10px;margin-top:38px}
 .keep-button:hover{background:#41423c}.remove-button:hover{background:#fff7f4}
 .modal-note{font-size:10px;color:#aaa;margin:17px 0 0}
 @media(max-width:760px){.app{padding:20px 18px}.intro{padding:34px 0 24px}.workspace{grid-template-columns:1fr;gap:30px}.wheel-wrap{width:min(90vw,420px)}.options-panel{order:2}.top-note{font-size:10px}.wheel-center{width:58px;height:58px}}
+
+
+/* ==================================================
+   WINNER MODE SELECTION
+================================================== */
+
+.mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.mode-button {
+  padding: 12px 22px;
+  border: 1px solid #d4d4c9;
+  border-radius: 50px;
+  background: transparent;
+  color: #292a26;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.mode-button:hover {
+  background: #e8e8e2;
+}
+
+.mode-button.active {
+  background: #292a26;
+  color: #fff;
+  border-color: #292a26;
+}
+
+.mode-button:focus-visible {
+  outline: 2px solid #292a26;
+  outline-offset: 4px;
+}
+
+@media (max-width: 480px) {
+  .mode-switch {
+    flex-wrap: wrap;
+  }
+
+  .mode-button {
+    padding: 11px 18px;
+    font-size: 12px;
+  }
+}

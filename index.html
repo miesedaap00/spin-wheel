@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,63 +11,166 @@
 <body>
   <main class="app">
     <header class="topbar">
-      <a class="brand" href="#"><span class="brand-mark">✳</span> arko spinwheel</a>
+      <a class="brand" href="#">
+        <span class="brand-mark">✳</span> arko spinwheel
+      </a>
       <span class="top-note">A little spin. A big decision.</span>
     </header>
 
     <section class="intro">
       <p class="eyebrow">DECISION MADE FUN</p>
+
       <h1>Let the wheel<br><span>decide.</span></h1>
-      <p class="subtitle">Add your options, give it a spin, and see where it lands.</p>
+
+      <p class="subtitle">
+        Add your options, give it a spin, and see where it lands.
+      </p>
+
+      <!-- WINNER MODE SELECTION -->
+      <div class="mode-switch">
+        <button
+          type="button"
+          class="mode-button active"
+          id="randomMode"
+        >
+          Random Winner
+        </button>
+
+        <button
+          type="button"
+          class="mode-button"
+          id="sequenceMode"
+        >
+          Sequence Winner
+        </button>
+      </div>
     </section>
 
     <section class="workspace">
       <div class="wheel-panel">
         <div class="wheel-wrap">
           <div class="pointer"></div>
-          <canvas id="wheel" width="720" height="720" aria-label="Spin wheel"></canvas>
-          <div class="wheel-center"><span>SPIN</span></div>
+
+          <canvas
+            id="wheel"
+            width="720"
+            height="720"
+            aria-label="Spin wheel"
+          ></canvas>
+
+          <div class="wheel-center">
+            <span>SPIN</span>
+          </div>
         </div>
-        <button class="spin-button" id="spinButton"><span>✳</span> SPIN THE WHEEL</button>
-        <p class="spin-hint" id="spinHint">Ready when you are.</p>
+
+        <button class="spin-button" id="spinButton">
+          <span>✳</span> SPIN THE WHEEL
+        </button>
+
+        <p class="spin-hint" id="spinHint">
+          Ready when you are.
+        </p>
       </div>
 
       <aside class="options-panel">
         <div class="panel-heading">
-          <div><p class="eyebrow">YOUR LIST</p><h2>Options <span id="optionCount">0</span></h2></div>
-          <button class="text-button" id="clearButton" type="button">Clear all</button>
+          <div>
+            <p class="eyebrow">YOUR LIST</p>
+            <h2>Options <span id="optionCount">0</span></h2>
+          </div>
+
+          <button
+            class="text-button"
+            id="clearButton"
+            type="button"
+          >
+            Clear all
+          </button>
         </div>
+
         <form id="addForm" class="add-form">
-          <input id="optionInput" type="text" maxlength="40" placeholder="Add an option..." autocomplete="off" aria-label="New option">
+          <input
+            id="optionInput"
+            type="text"
+            maxlength="40"
+            placeholder="Add an option..."
+            autocomplete="off"
+            aria-label="New option"
+          >
+
           <button type="submit" aria-label="Add option">+</button>
         </form>
-        <div class="list-labels"><span>OPTION</span><span>BLUR</span><span>HIDE</span><span></span></div>
+
+        <div class="list-labels">
+          <span>OPTION</span>
+          <span>BLUR</span>
+          <span>HIDE</span>
+          <span></span>
+        </div>
+
         <div class="option-list" id="optionList"></div>
-        <p class="empty-state" id="emptyState">Your wheel is empty.<br>Add a few options to get started.</p>
+
+        <p class="empty-state" id="emptyState">
+          Your wheel is empty.<br>
+          Add a few options to get started.
+        </p>
+
         <div class="panel-footer">
           <span class="status-dot"></span>
           <span>Blur & Hide won't affect the result.</span>
         </div>
       </aside>
     </section>
-    <footer>© <span id="currentYear"></span> Artha Kondang Internasional</footer>
+
+    <footer>
+      © <span id="currentYear"></span> Artha Kondang Internasional
+    </footer>
   </main>
 
-  <div class="modal-backdrop" id="winnerModal" role="dialog" aria-modal="true" aria-labelledby="winnerTitle" hidden>
+  <!-- WINNER MODAL -->
+  <div
+    class="modal-backdrop"
+    id="winnerModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="winnerTitle"
+    hidden
+  >
     <div class="winner-card">
-      <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <button
+        class="modal-close"
+        id="closeModal"
+        aria-label="Close"
+      >
+        ×
+      </button>
+
       <div class="confetti-icon">✳</div>
+
       <p class="eyebrow">THE WHEEL HAS SPOKEN</p>
+
       <h2 id="winnerTitle">We have a winner!</h2>
+
       <p class="winner-name" id="winnerName"></p>
+
       <p class="winner-caption">Congratulations! 🎉</p>
+
       <div class="winner-actions">
-        <button class="keep-button" id="keepWinner">Keep in wheel</button>
-        <button class="remove-button" id="removeWinner">Remove from wheel</button>
+        <button class="keep-button" id="keepWinner">
+          Keep in wheel
+        </button>
+
+        <button class="remove-button" id="removeWinner">
+          Remove from wheel
+        </button>
       </div>
-      <p class="modal-note">You can spin again whenever you're ready.</p>
+
+      <p class="modal-note">
+        You can spin again whenever you're ready.
+      </p>
     </div>
   </div>
+
   <script src="script.js"></script>
 </body>
 </html>

@@ -7,7 +7,6 @@ const spinButton = document.getElementById("spinButton");
 const spinHint = document.getElementById("spinHint");
 const winnerModal = document.getElementById("winnerModal");
 const winnerName = document.getElementById("winnerName");
-const currentYear = document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 const colors = [
   "#F4A58B",
@@ -40,7 +39,7 @@ let spinning = false;
 let selectedIndex = null;
 let selectedId = null;
 
-// Migrasi data lama agar kompatibel dengan sistem baru
+// Migrasi data lama
 options = options.map(option => ({
   id: option.id || crypto.randomUUID(),
   name: option.name,
@@ -50,7 +49,10 @@ options = options.map(option => ({
 }));
 
 function save() {
-  localStorage.setItem("spinwheel-options", JSON.stringify(options));
+  localStorage.setItem(
+    "spinwheel-options",
+    JSON.stringify(options)
+  );
 }
 
 // ==================================================
@@ -60,7 +62,8 @@ function save() {
 function renderList() {
   optionList.innerHTML = "";
 
-  document.getElementById("optionCount").textContent = options.length;
+  document.getElementById("optionCount").textContent =
+    options.length;
 
   document.getElementById("emptyState").style.display =
     options.length ? "none" : "block";
@@ -74,13 +77,16 @@ function renderList() {
     name.textContent = option.name;
     name.title = option.name;
 
-    // BLUR CHECKBOX
+    // BLUR
     const blurLabel = document.createElement("label");
     const blur = document.createElement("input");
 
     blur.type = "checkbox";
     blur.checked = option.blur;
-    blur.setAttribute("aria-label", `Blur ${option.name}`);
+    blur.setAttribute(
+      "aria-label",
+      `Blur ${option.name}`
+    );
 
     blur.addEventListener("change", () => {
       options[index].blur = blur.checked;
@@ -91,13 +97,16 @@ function renderList() {
 
     blurLabel.append(blur);
 
-    // HIDE CHECKBOX
+    // HIDE
     const hideLabel = document.createElement("label");
     const hide = document.createElement("input");
 
     hide.type = "checkbox";
     hide.checked = option.hide;
-    hide.setAttribute("aria-label", `Hide ${option.name}`);
+    hide.setAttribute(
+      "aria-label",
+      `Hide ${option.name}`
+    );
 
     hide.addEventListener("change", () => {
       options[index].hide = hide.checked;
@@ -108,13 +117,16 @@ function renderList() {
 
     hideLabel.append(hide);
 
-    // DELETE BUTTON
+    // DELETE
     const del = document.createElement("button");
 
     del.className = "delete-option";
     del.type = "button";
     del.textContent = "×";
-    del.setAttribute("aria-label", `Delete ${option.name}`);
+    del.setAttribute(
+      "aria-label",
+      `Delete ${option.name}`
+    );
 
     del.addEventListener("click", () => {
       options.splice(index, 1);
@@ -220,7 +232,9 @@ function addOption(name) {
       item => item.name.toLowerCase() === clean.toLowerCase()
     )
   ) {
-    optionInput.setCustomValidity("This option already exists.");
+    optionInput.setCustomValidity(
+      "This option already exists."
+    );
     optionInput.reportValidity();
     return;
   }
@@ -244,30 +258,39 @@ function addOption(name) {
   optionInput.focus();
 }
 
-document.getElementById("addForm").addEventListener("submit", event => {
-  event.preventDefault();
-  addOption(optionInput.value);
-});
-
-// ==================================================
-// CLEAR ALL OPTIONS
-// ==================================================
-
-document.getElementById("clearButton").addEventListener("click", () => {
-  if (!options.length || !confirm("Remove all options from the wheel?")) {
-    return;
+document.getElementById("addForm").addEventListener(
+  "submit",
+  event => {
+    event.preventDefault();
+    addOption(optionInput.value);
   }
+);
 
-  options = [];
+// ==================================================
+// CLEAR ALL
+// ==================================================
 
-  save();
-  renderList();
-  drawWheel();
-});
+document.getElementById("clearButton").addEventListener(
+  "click",
+  () => {
+    if (
+      !options.length ||
+      !confirm("Remove all options from the wheel?")
+    ) {
+      return;
+    }
+
+    options = [];
+
+    save();
+    renderList();
+    drawWheel();
+  }
+);
 
 // ==================================================
 // OLD RANDOM SPIN CODE
-// DIPERTAHANKAN SEBAGAI REFERENSI
+// PRESERVED AS REFERENCE
 // ==================================================
 
 /*
@@ -285,7 +308,6 @@ function spin() {
 
   const startRotation = rotation;
 
-  // Tentukan posisi berhenti secara acak
   const extraRotation =
     Math.PI * 2 * (6 + Math.floor(Math.random() * 4)) +
     Math.random() * Math.PI * 2;
@@ -300,7 +322,10 @@ function spin() {
   }
 
   function animate(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
+    const progress = Math.min(
+      (now - startTime) / duration,
+      1
+    );
 
     rotation =
       startRotation +
@@ -313,7 +338,6 @@ function spin() {
     } else {
       rotation = targetRotation;
 
-      // Hitung pemenang berdasarkan posisi pointer
       const slice = (Math.PI * 2) / options.length;
 
       const normalizedRotation =
@@ -322,7 +346,8 @@ function spin() {
 
       selectedIndex =
         Math.floor(
-          ((Math.PI * 2 - normalizedRotation) % (Math.PI * 2)) / slice
+          ((Math.PI * 2 - normalizedRotation) % (Math.PI * 2)) /
+          slice
         );
 
       drawWheel();
@@ -352,10 +377,11 @@ function showWinner() {
 // ==================================================
 
 function getNextWinner() {
-  // Cari opsi pertama yang belum pernah menang
-  let nextIndex = options.findIndex(option => !option.won);
+  let nextIndex = options.findIndex(
+    option => !option.won
+  );
 
-  // Jika seluruh opsi sudah menang, mulai siklus baru
+  // Reset cycle jika semua sudah menang
   if (nextIndex === -1) {
     options.forEach(option => {
       option.won = false;
@@ -378,7 +404,7 @@ function easeOut(t) {
 }
 
 // ==================================================
-// NEW SEQUENTIAL SPIN
+// SEQUENTIAL SPIN
 // ==================================================
 
 function spin() {
@@ -390,17 +416,14 @@ function spin() {
 
   spinHint.textContent = "Good luck…";
 
-  // Tentukan pemenang berdasarkan urutan list
   selectedIndex = getNextWinner();
-
   selectedId = options[selectedIndex].id;
 
   const slice = Math.PI * 2 / options.length;
 
-  // Sudut tengah segmen pemenang
-  const desiredRotation = -(selectedIndex + 0.5) * slice;
+  const desiredRotation =
+    -(selectedIndex + 0.5) * slice;
 
-  // Normalisasi sudut saat ini
   const currentNormalized =
     ((rotation % (Math.PI * 2)) + Math.PI * 2) %
     (Math.PI * 2);
@@ -415,7 +438,6 @@ function spin() {
 
   const startRotation = rotation;
 
-  // Putaran tambahan sebelum berhenti
   const extraRotation =
     Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
 
@@ -462,7 +484,9 @@ function spin() {
 // ==================================================
 
 function showWinner() {
-  const winner = options.find(option => option.id === selectedId);
+  const winner = options.find(
+    option => option.id === selectedId
+  );
 
   if (!winner) return;
 
@@ -478,7 +502,9 @@ function showWinner() {
 // ==================================================
 
 function keepWinner() {
-  const winner = options.find(option => option.id === selectedId);
+  const winner = options.find(
+    option => option.id === selectedId
+  );
 
   if (winner) {
     winner.won = true;
@@ -501,26 +527,31 @@ document.getElementById("keepWinner").addEventListener(
 // REMOVE WINNER
 // ==================================================
 
-document.getElementById("removeWinner").addEventListener("click", () => {
-  if (selectedId !== null) {
-    options = options.filter(option => option.id !== selectedId);
+document.getElementById("removeWinner").addEventListener(
+  "click",
+  () => {
+    if (selectedId !== null) {
+      options = options.filter(
+        option => option.id !== selectedId
+      );
+    }
+
+    save();
+
+    closeWinner();
+
+    renderList();
+    drawWheel();
+
+    spinHint.textContent =
+      options.length >= 2
+        ? "Winner removed. Ready for another spin."
+        : "Add more options to spin again.";
   }
-
-  save();
-
-  closeWinner();
-
-  renderList();
-  drawWheel();
-
-  spinHint.textContent =
-    options.length >= 2
-      ? "Winner removed. Ready for another spin."
-      : "Add more options to spin again.";
-});
+);
 
 // ==================================================
-// CLOSE WINNER MODAL
+// CLOSE MODAL
 // ==================================================
 
 function closeWinner() {
@@ -535,18 +566,40 @@ document.getElementById("closeModal").addEventListener(
   keepWinner
 );
 
-// Klik area luar modal = Keep
 winnerModal.addEventListener("click", event => {
   if (event.target === winnerModal) {
     keepWinner();
   }
 });
 
-// Tekan Escape = Keep
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !winnerModal.hidden) {
+  if (
+    event.key === "Escape" &&
+    !winnerModal.hidden
+  ) {
     keepWinner();
   }
+});
+
+// ==================================================
+// WINNER MODE SELECTION
+// TEMPORARILY VISUAL ONLY
+// ==================================================
+
+const randomModeButton =
+  document.getElementById("randomMode");
+
+const sequenceModeButton =
+  document.getElementById("sequenceMode");
+
+randomModeButton.addEventListener("click", () => {
+  randomModeButton.classList.add("active");
+  sequenceModeButton.classList.remove("active");
+});
+
+sequenceModeButton.addEventListener("click", () => {
+  sequenceModeButton.classList.add("active");
+  randomModeButton.classList.remove("active");
 });
 
 // ==================================================
@@ -554,6 +607,13 @@ document.addEventListener("keydown", event => {
 // ==================================================
 
 spinButton.addEventListener("click", spin);
+
+// ==================================================
+// CURRENT YEAR
+// ==================================================
+
+document.getElementById("currentYear").textContent =
+  new Date().getFullYear();
 
 // ==================================================
 // INITIALIZE
