@@ -555,13 +555,16 @@ function showWinner() {
 // ==================================================
 
 function keepWinner() {
+  // Simpan mode sebelum closeWinner mereset activeSpinMode
+  const completedMode = activeSpinMode;
+
   const winner = options.find(
     option => option.id === selectedId
   );
 
   // Hanya Sequence Winner yang menyimpan
   // status sudah menang
-  if (winner && activeSpinMode === "sequence") {
+  if (winner && completedMode === "sequence") {
     winner.won = true;
   }
 
@@ -570,7 +573,7 @@ function keepWinner() {
   closeWinner();
 
   spinHint.textContent =
-    activeSpinMode === "sequence"
+    completedMode === "sequence"
       ? "Winner kept. Ready for the next spin."
       : "Winner kept. Ready for another spin.";
 }
@@ -641,6 +644,7 @@ document.addEventListener("keydown", event => {
 
 // ==================================================
 // WINNER MODE SELECTION
+// AUTO REFRESH WHEN CHANGING MODE
 // ==================================================
 
 function updateModeUI() {
@@ -655,28 +659,22 @@ function updateModeUI() {
   );
 }
 
+// RANDOM MODE
 randomModeButton.addEventListener("click", () => {
-  if (spinning) return;
+  if (spinning || spinMode === "random") return;
 
-  spinMode = "random";
+  localStorage.setItem("spinwheel-mode", "random");
 
-  localStorage.setItem("spinwheel-mode", spinMode);
-
-  updateModeUI();
-
-  spinHint.textContent = "Random Winner mode selected.";
+  location.reload();
 });
 
+// SEQUENCE MODE
 sequenceModeButton.addEventListener("click", () => {
-  if (spinning) return;
+  if (spinning || spinMode === "sequence") return;
 
-  spinMode = "sequence";
+  localStorage.setItem("spinwheel-mode", "sequence");
 
-  localStorage.setItem("spinwheel-mode", spinMode);
-
-  updateModeUI();
-
-  spinHint.textContent = "Sequence Winner mode selected.";
+  location.reload();
 });
 
 // ==================================================
