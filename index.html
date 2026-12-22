@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>SpinWheel — Make a choice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">✳</span> spinwheel</a>
+      <span class="top-note">A little spin. A big decision.</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">DECISION MADE FUN</p>
+      <h1>Let the wheel<br><span>decide.</span></h1>
+      <p class="subtitle">Add your options, give it a spin, and see where it lands.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="wheel-panel">
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheel" width="720" height="720" aria-label="Spin wheel"></canvas>
+          <div class="wheel-center"><span>SPIN</span></div>
+        </div>
+        <button class="spin-button" id="spinButton"><span>✳</span> SPIN THE WHEEL</button>
+        <p class="spin-hint" id="spinHint">Ready when you are.</p>
+      </div>
+
+      <aside class="options-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">YOUR LIST</p><h2>Options <span id="optionCount">0</span></h2></div>
+          <button class="text-button" id="clearButton" type="button">Clear all</button>
+        </div>
+        <form id="addForm" class="add-form">
+          <input id="optionInput" type="text" maxlength="40" placeholder="Add an option..." autocomplete="off" aria-label="New option">
+          <button type="submit" aria-label="Add option">+</button>
+        </form>
+        <div class="list-labels"><span>OPTION</span><span>BLUR</span><span>HIDE</span><span></span></div>
+        <div class="option-list" id="optionList"></div>
+        <p class="empty-state" id="emptyState">Your wheel is empty.<br>Add a few options to get started.</p>
+        <div class="panel-footer">
+          <span class="status-dot"></span>
+          <span>Blur & Hide won't affect the result.</span>
+        </div>
+      </aside>
+    </section>
+    <footer>Made for the moments when you just can't decide.</footer>
+  </main>
+
+  <div class="modal-backdrop" id="winnerModal" role="dialog" aria-modal="true" aria-labelledby="winnerTitle" hidden>
+    <div class="winner-card">
+      <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="confetti-icon">✳</div>
+      <p class="eyebrow">THE WHEEL HAS SPOKEN</p>
+      <h2 id="winnerTitle">We have a winner!</h2>
+      <p class="winner-name" id="winnerName"></p>
+      <p class="winner-caption">Congratulations! 🎉</p>
+      <div class="winner-actions">
+        <button class="keep-button" id="keepWinner">Keep in wheel</button>
+        <button class="remove-button" id="removeWinner">Remove from wheel</button>
+      </div>
+      <p class="modal-note">You can spin again whenever you're ready.</p>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

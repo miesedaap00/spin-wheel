@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root{font-family:'DM Sans',sans-serif;color:#20211f;background:#f7f7f5;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1160px;margin:auto;padding:28px 34px 22px}
+.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e6e6e1;padding-bottom:20px}
+.brand{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;color:#20211f;text-decoration:none;letter-spacing:-1px}
+.brand-mark{color:#ef7658;font-size:25px;vertical-align:-2px;margin-right:5px}
+.top-note{font-size:12px;color:#85867f}
+.intro{padding:43px 0 28px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#ef7658;margin:0 0 10px}
+h1{font:700 clamp(38px,5vw,58px)/.98 'Space Grotesk',sans-serif;letter-spacing:-3px;margin:0}
+h1 span{color:#ef7658}
+.subtitle{font-size:14px;color:#85867f;margin:14px 0 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:48px;align-items:center}
+.wheel-panel{display:flex;flex-direction:column;align-items:center}
+.wheel-wrap{position:relative;width:min(100%,480px);aspect-ratio:1;display:grid;place-items:center}
+#wheel{width:100%;height:100%;filter:drop-shadow(0 12px 18px #25251b18)}
+.pointer{position:absolute;z-index:2;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:34px solid #252622;filter:drop-shadow(0 3px 2px #0002)}
+.wheel-center{position:absolute;width:66px;height:66px;border-radius:50%;background:#fff;border:7px solid #292a26;display:grid;place-items:center;box-shadow:0 3px 9px #0002;pointer-events:none}
+.wheel-center span{font:800 10px 'Space Grotesk';letter-spacing:1px}
+.spin-button{margin-top:20px;border:0;border-radius:12px;background:#252622;color:white;padding:16px 30px;font-size:12px;font-weight:800;letter-spacing:1.1px;box-shadow:0 5px 0 #111;transition:transform .15s,box-shadow .15s}
+.spin-button span{color:#f1a17f;margin-right:8px;font-size:16px}
+.spin-button:hover{transform:translateY(-2px);box-shadow:0 7px 0 #111}
+.spin-button:active{transform:translateY(3px);box-shadow:0 2px 0 #111}
+.spin-button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 5px 0 #111}
+.spin-hint{font-size:11px;color:#92938d;margin:13px 0 0}
+.options-panel{background:#fff;border:1px solid #ecece7;border-radius:18px;padding:23px;box-shadow:0 8px 28px #28282008}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.panel-heading .eyebrow{margin-bottom:5px}
+h2{font:700 25px 'Space Grotesk';letter-spacing:-1px;margin:0}
+#optionCount{font:600 11px 'DM Sans';color:#9a9b94;background:#f1f1ed;border-radius:20px;padding:4px 8px;vertical-align:4px;margin-left:5px}
+.text-button{border:0;background:none;color:#999a93;font-size:11px}
+.text-button:hover{color:#e36d50}
+.add-form{display:flex;gap:8px;margin-bottom:18px}
+.add-form input{min-width:0;flex:1;border:1px solid #e8e8e2;background:#fafaf8;border-radius:9px;padding:12px 13px;font-size:12px;outline:none}
+.add-form input:focus{border-color:#ef9279}
+.add-form button{width:42px;border:0;border-radius:9px;background:#ef7658;color:#fff;font-size:24px;line-height:1}
+.list-labels,.option-row{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px 28px;align-items:center;gap:5px}
+.list-labels{padding:0 8px 8px;color:#b2b3ac;font-size:9px;font-weight:800;letter-spacing:1px}
+.list-labels span:not(:first-child){text-align:center}
+.option-list{max-height:300px;overflow:auto}
+.option-row{padding:10px 8px;border-top:1px solid #f0f0ec;min-height:43px}
+.option-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.option-name.blurred{filter:blur(4px);user-select:none}
+.option-name.hidden-name{color:transparent;background:#e9e9e4;border-radius:4px;max-width:75%;height:12px}
+.option-row input{appearance:none;width:16px;height:16px;border:1.5px solid #d5d6cf;border-radius:5px;margin:auto;cursor:pointer;position:relative}
+.option-row input:checked{background:#ef7658;border-color:#ef7658}
+.option-row input:checked:after{content:'✓';position:absolute;color:#fff;font-size:11px;left:3px;top:-1px}
+.delete-option{border:0;background:none;color:#b4b5ae;font-size:17px;padding:0}
+.delete-option:hover{color:#e36d50}
+.empty-state{text-align:center;color:#a2a39d;font-size:12px;line-height:1.7;padding:35px 0;display:none}
+.panel-footer{border-top:1px solid #f0f0ec;margin-top:14px;padding-top:14px;display:flex;align-items:center;gap:8px;color:#9b9c95;font-size:10px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#8cb98c}
+footer{text-align:center;color:#aaa;font-size:10px;margin-top:38px}
+.modal-backdrop{position:fixed;inset:0;background:#171813a8;backdrop-filter:blur(5px);display:grid;place-items:center;padding:20px;z-index:5}
+.modal-backdrop[hidden]{display:none}
+.winner-card{position:relative;background:#fff;border-radius:22px;padding:38px 32px 27px;width:min(100%,410px);text-align:center;box-shadow:0 25px 80px #0003;animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;right:16px;top:12px;border:0;background:none;color:#aaa;font-size:25px}
+.confetti-icon{font-size:34px;color:#ef7658;margin-bottom:12px}
+.winner-card .eyebrow{margin-bottom:8px}
+.winner-card h2{font-size:25px}
+.winner-name{font:700 clamp(30px,8vw,42px) 'Space Grotesk';letter-spacing:-1.5px;color:#ef7658;margin:18px 0 5px;overflow-wrap:anywhere}
+.winner-caption{font-size:12px;color:#888;margin:0 0 25px}
+.winner-actions{display:grid;gap:9px}
+.keep-button,.remove-button{border-radius:10px;padding:13px;font-size:12px;font-weight:700}
+.keep-button{background:#252622;color:#fff;border:1px solid #252622}
+.remove-button{background:#fff;color:#d96b53;border:1px solid #f0d8d1}
+.keep-button:hover{background:#41423c}.remove-button:hover{background:#fff7f4}
+.modal-note{font-size:10px;color:#aaa;margin:17px 0 0}
+@media(max-width:760px){.app{padding:20px 18px}.intro{padding:34px 0 24px}.workspace{grid-template-columns:1fr;gap:30px}.wheel-wrap{width:min(90vw,420px)}.options-panel{order:2}.top-note{font-size:10px}.wheel-center{width:58px;height:58px}}
